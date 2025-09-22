@@ -1,0 +1,165 @@
+<% layout("/layouts/boilerplate.ejs") %>
+    <style>
+
+        .filters-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center; /* Center filters on smaller screens */
+        }
+        .filter{
+            text-align: center;
+            margin-right: 2rem;
+            margin-top: 1rem;
+            opacity: 0.7;
+        }
+        .filter:hover{
+            opacity: 1;
+            cursor: pointer;
+        }
+        .filter a {
+            text-decoration: none;
+            color: black;
+        }
+        .tax-toggle {
+            border: 1px solid #e0e0e0;
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+    </style>
+
+
+    <div id="filters" class="row mt-3 align-items-center">
+        <div class="col-lg-10 col-md-12">
+            <div class="filters-container">
+        <div class="filter">
+            <a href="/listings/search?category=Trending">
+                <div> <i class="fa-solid fa-fire"></i></div>
+                <p>Trending</p>
+            </a>
+        </div>
+
+        <div class="filter">
+            <a href="/listings/search?category=rooms">
+                <div><i class="fa-solid fa-bed"></i></div>
+                <p>rooms</p>
+            </a>
+        </div>
+
+         <div class="filter">
+            <a href="/listings/search?category=iconic Cities">
+                <div><i class="fa-solid fa-mountain-city"></i></div>
+                <p>iconic Cities</p>
+            </a>
+        </div>
+
+         <div class="filter">
+            <a href="/listings/search?category=Mountains">
+                <div><i class="fa-solid fa-mountain"></i></div>
+                <p>Mountains</p>
+            </a>
+        </div>
+
+         <div class="filter">
+            <a href="/listings/search?category=Castles">
+                <div><i class="fa-brands fa-fort-awesome"></i></div>
+                <p>Castles</p>
+            </a>
+        </div>
+
+         <div class="filter">
+            <a href="/listings/search?category=Amazing pools">
+                <div><i class="fa-solid fa-person-swimming"></i></div>
+                <p>Amazing pools</p>
+            </a>
+        </div>
+
+         <div class="filter">
+            <a href="/listings/search?category=camping">
+                <div><i class="fa-solid fa-campground"></i></div>
+                <p>camping</p>
+            </a>
+        </div>
+
+         <div class="filter">
+            <a href="/listings/search?category=farms">
+                <div><i class="fa-solid fa-cow"></i></div>
+                <p>farms</p>
+            </a>
+        </div>
+
+         <div class="filter">
+            <a href="/listings/search?category=Arctic">
+                <div><i class="fa-solid fa-snowflake"></i></div>
+                <p>Arctic</p>
+            </a>
+        </div>
+        <div class="filter">
+            <a href="/listings/search?category=Domes">
+                <div><i class="fa-solid fa-igloo"></i></div>
+                <p>Domes</p>
+            </a>
+        </div>
+        <div class="filter">
+            <a href="/listings/search?category=Boats">
+                <div><i class="fa-solid fa-ship"></i></div>
+                <p>Boats</p>
+            </a>
+        </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-12">
+            <div class="tax-toggle mt-3 mt-lg-0">
+            <div class="form-check-reverse form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch">
+                <label class="form-check-label" for="taxSwitch">Display total after taxes</label>
+            </div>
+            </div>
+        </div>
+    </div>
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+        <% if(allListings.length > 0) { %>
+            <% for(let listing of allListings){ %>
+            <a href="/listings/<%= listing._id %>" class="listing-link">
+        <div class="card col" >
+        <img src="<%= listing.image.url %>" 
+        class="card-img-top" 
+        alt="listingimg"
+        style="height: 20rem;">
+        <div class="card-img-overlay"></div>
+        <div class="card-body">
+        <p class="card-text">
+            <b><%= listing.title %></b>
+            <br>
+            <span class="price-container" data-original-price="<%= listing.price %>">
+             &#8377; <%= listing.price.toLocaleString("en-IN") %> /night</span>
+        </p>
+        </div>
+        
+</div>
+</a>
+            <% } %>
+        <% } else { %>
+            <div class="col-12">
+                <h3>No listings found for this category or destination!</h3>
+            </div>
+        <% } %>
+    </div>
+
+<script>
+    const taxSwitch = document.getElementById("taxSwitch");
+    taxSwitch.addEventListener("change", () => {
+        const priceContainers = document.querySelectorAll(".price-container");
+        for (const container of priceContainers) {
+            const originalPrice = parseFloat(container.dataset.originalPrice);
+            if (taxSwitch.checked) {
+                const priceWithTax = Math.round(originalPrice * 1.18);
+                container.innerHTML = `&#8377; ${priceWithTax.toLocaleString("en-IN")} /night`;
+            } else {
+                container.innerHTML = `&#8377; ${originalPrice.toLocaleString("en-IN")} /night`;
+            }
+        }
+    });
+</script>

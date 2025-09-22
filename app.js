@@ -1,0 +1,114 @@
+if(process.env.NODE_ENV !== "production"){
+    require("dotenv").config();
+}
+
+const express = require('express');
+const app = express();
+const mongoose = require('mongoose');
+const ejs = require('ejs');
+const port = 8080;
+const path = require('path');
+const methodOverride = require('method-override');
+const ejsMate = require('ejs-mate');
+const ExpressError = require("./utils/ExpressError.js");
+const Joi = require('joi');
+
+const listings = require("./routes/listing.js");
+const reviews = require("./routes/review.js");
+const userRoute= require("./routes/user.js");
+
+const MongoStore = require("connect-mongo");
+const session = require("express-session");
+const flash = require("connect-flash");
+const passport = require("passport");
+const localStrategy = require("passport-local");
+const User = require("./models/user.js");
+
+ const dburl = process.env.ATLASDB_URL;
+
+main().then((res)=>{
+    console.log("connection succesfull to db");
+}).catch(err => console.log(err));
+
+async function main() {
+  await mongoose.connect(dburl);
+}
+
+app.set("view engine","ejs");
+app.set("views",path.join(__dirname,"views"));
+app.use(express.static(path.join(__dirname,"public")));
+app.use(express.urlencoded({extended:true}));
+app.use(methodOverride("_method"));
+app.engine('ejs',ejsMate);
+
+const store = MongoStore.create({
+    mongoUrl: dburl,
+    crypto: {
+        secret: process.env.SECRET,
+    },
+    touchAfter: 24 * 3600, // time period in seconds
+});
+
+store.on("error", (err) => {
+    console.log("ERROR in MONGO SESSION STORE", err);
+});
+
+const sessionConfig = {
+    store,
+    secret: process.env.SECRET,
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        maxAge: 7 * 24 *60*60*1000,
+        httpOnly: true,
+    },
+};
+
+app.use(session(sessionConfig));
+app.use(flash());
+
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new localStrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+app.use((req,res,next)=>{
+    res.locals.success = req.flash("success");
+    res.locals.error = req.flash("error");
+    res.locals.currentUser = req.user;
+    next();
+} );
+
+
+app.use("/listings",listings);
+app.use("/listings/:id/reviews",reviews);
+app.use("/",userRoute);
+
+
+
+    
+/*app.get("/testListing",async (req,res)=>{
+    let sampleListing = new Listing({
+        title: "My new Villa",
+        description: "By the beach",
+        price:1200,
+        location:"calangute ,  Goa",
+        country: "India",
+    });
+    await sampleListing.save();
+    console.log("sample was saved!");
+    res.send("connection successful testing!");
+});*/
+app.all(/.*/,(req,res,next)=>{
+    next(new ExpressError(404, "page not found"));
+});
+
+app.use((err,req,res,next)=>{
+    let {statusCode = 500, message = "Something went wrong!"} = err;
+    res.status(statusCode).render("listings/error.ejs", { message });
+});
+app.listen(port,()=>{
+    console.log(`server is running on port ${port} `);
+});
